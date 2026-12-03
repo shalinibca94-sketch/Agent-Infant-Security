@@ -1,0 +1,117 @@
+{
+ "icvd_detector": {
+  "test_AUC": 1.0,
+  "unseen_camera_AUC": 0.996,
+  "duration_matched_AUC": 0.998
+ },
+ "comparison": {
+  "synthetic": {
+   "agent": {
+    "tau": 0.45,
+    "FA_shift": 2.2555247918845334,
+    "transfer_FA_%": 0.33333333333333337,
+    "A1_det_%": 100.0,
+    "A1_med_s": 17.0,
+    "A2_det_%": 100.0,
+    "A2_med_s": 6.0,
+    "A3_det_%": 99.5,
+    "A3_med_s": 17.0,
+    "det_fail40_%": 93.33333333333333,
+    "FA_fail40": 82.70760954835816
+   },
+   "central": {
+    "tau": 0.45,
+    "FA_shift": 2.2555247918845334,
+    "transfer_FA_%": 0.33333333333333337,
+    "A1_det_%": 100.0,
+    "A1_med_s": 17.0,
+    "A2_det_%": 100.0,
+    "A2_med_s": 6.0,
+    "A3_det_%": 99.5,
+    "A3_med_s": 17.0,
+    "det_fail40_%": 54.333333333333336,
+    "FA_fail40": 51.238372744592624
+   },
+   "cradle": {
+    "tau": 0.88,
+    "FA_shift": 0.39803378680315293,
+    "transfer_FA_%": 1.0,
+    "A1_det_%": 1.0,
+    "A1_med_s": 35.0,
+    "A2_det_%": 0.0,
+    "A2_med_s": NaN,
+    "A3_det_%": 0.0,
+    "A3_med_s": NaN,
+    "det_fail40_%": 8.666666666666668,
+    "FA_fail40": 8.875938585677462
+   },
+   "rfid": {
+    "tau": null,
+    "FA_shift": 0.0,
+    "transfer_FA_%": 0.0,
+    "A1_det_%": 100.0,
+    "A1_med_s": 50.0,
+    "A2_det_%": 0.0,
+    "A2_med_s": NaN,
+    "A3_det_%": 100.0,
+    "A3_med_s": 21.0,
+    "det_fail40_%": 66.66666666666666,
+    "FA_fail40": 0.0
+   }
+  },
+  "icvd": {
+   "agent": {
+    "tau": 0.37,
+    "FA_shift": 1.0614234314750746,
+    "transfer_FA_%": 1.6666666666666667,
+    "A1_det_%": 100.0,
+    "A1_med_s": 20.0,
+    "A2_det_%": 100.0,
+    "A2_med_s": 6.0,
+    "A3_det_%": 99.5,
+    "A3_med_s": 17.0,
+    "det_fail40_%": 93.33333333333333,
+    "FA_fail40": 108.5285217976017
+   },
+   "central": {
+    "tau": 0.37,
+    "FA_shift": 1.0614234314750746,
+    "transfer_FA_%": 1.6666666666666667,
+    "A1_det_%": 100.0,
+    "A1_med_s": 20.0,
+    "A2_det_%": 100.0,
+    "A2_med_s": 6.0,
+    "A3_det_%": 99.5,
+    "A3_med_s": 17.0,
+    "det_fail40_%": 54.333333333333336,
+    "FA_fail40": 59.307407822481224
+   },
+   "cradle": {
+    "tau": 1.01,
+    "FA_shift": 0.0,
+    "transfer_FA_%": 0.0,
+    "A1_det_%": 0.0,
+    "A1_med_s": NaN,
+    "A2_det_%": 0.0,
+    "A2_med_s": NaN,
+    "A3_det_%": 0.0,
+    "A3_med_s": NaN,
+    "det_fail40_%": 0.0,
+    "FA_fail40": 0.0
+   },
+   "rfid": {
+    "tau": null,
+    "FA_shift": 0.0,
+    "transfer_FA_%": 0.0,
+    "A1_det_%": 100.0,
+    "A1_med_s": 50.0,
+    "A2_det_%": 0.0,
+    "A2_med_s": NaN,
+    "A3_det_%": 100.0,
+    "A3_med_s": 21.0,
+    "det_fail40_%": 66.66666666666666,
+    "FA_fail40": 0.0
+   }
+  }
+ }
+}
