@@ -21,6 +21,8 @@ The framework uses low-cost microcontroller agents on the infant band, at the cr
 | `results/paper4_results.json` | Thresholds, main results (Table 7), Kaplan–Meier medians, robustness (Table 8) |
 | `results/paper4_extra_results.json` | Weight sensitivity (Table 9) and McNemar test |
 | `icvd/icvd_detector.py` | ICVD crib-take detector: feature extraction, training, validation and unseen-camera scores (Tables 10–11) |
+| `rssi/real_rssi_localisation.py` | Real-signal test of the localiser on the public UCI BLE RSSI dataset (Section 6.9, Table 14) |
+| `results/paper4_real_rssi_localisation*.csv` | Table 14 values (copied from the notebook output, 3 decimals as printed) |
 | `results/paper4_results_icvd.json`, `results/paper4_icvd_seeds.csv` | Simulated vs ICVD camera (Table 12) and five-seed results (Table 13) |
 | `figures/` | Figures 1–7 of the paper (600 dpi PNG; Figure 1 also as vector PDF) |
 | `requirements.txt` | Python packages |
