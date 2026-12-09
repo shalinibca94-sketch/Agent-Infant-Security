@@ -171,6 +171,7 @@ def episode(kind, rng, p_fail=0.0, p_srv=0.0):
     live = np.array([alive[a] for a in names])
     ema = np.full(len(names), -100.0); last = np.full(len(names), -99); est = []
     gate_hit = np.zeros((T, len(EXITS)), bool); run_gate = np.zeros(len(EXITS), int)
+    nn_list = []                                 # strongest live agent each second (used by the RTLS geofence baseline)
     se = P['sigma'] * 0.8
     for i in range(T):
         d = np.maximum(np.hypot(*(band_xy[i] - xy).T), 1.0)
@@ -179,6 +180,7 @@ def episode(kind, rng, p_fail=0.0, p_srv=0.0):
         ema = np.where(ok, np.where(last >= i - 3, P['ema'] * r + (1 - P['ema']) * ema, r), ema)
         last = np.where(ok, i, last)
         heard = live & (last >= i - 3)
+        nn_list.append(names[int(np.argmax(np.where(heard, ema, -1e9)))] if heard.any() else None)
         if heard.any():
             sc = -(((ema - MU) ** 2) * heard).sum(1) / (2 * se ** 2)
             miss = live & ~heard
@@ -226,7 +228,7 @@ def episode(kind, rng, p_fail=0.0, p_srv=0.0):
     rfid = np.array([(cut_t is None or i < cut_t) and any(np.linalg.norm(band_xy[i] - np.array(NODES[e])) < 3 for e in EXITS)
                      for i in range(T)])
     return dict(kind=kind, T=T, e_cam=e_cam, e_mot=e_mot, e_loc=e_loc, gate=gate_hit, token=token,
-                cut=cut, rfid=rfid, server_up=server_up, t_remove=t_remove, t_escape=t_escape)
+                cut=cut, rfid=rfid, server_up=server_up, badge=np.array(badge), nn=nn_list, t_remove=t_remove, t_escape=t_escape)
 
 rng = np.random.default_rng(SEED)
 for k in ['N', 'T', 'A1', 'A2', 'A3']:
@@ -316,6 +318,55 @@ for m in METHODS:
           ''.join(f"{r[k+'_detected_%']:10.1f}{r[k+'_median_s']:10.1f}" for k in ['A1', 'A2', 'A3']))
 print('\nA1 = walk-out, A2 = band cut, A3 = authorised transfer that leaves its route (timed from the diversion)')
 print('Cell 7 done')
+
+# %% Cell 7b — Two patent-based baselines (tag + tamper; RTLS geofence with badge pairing)
+# Tag and tamper (Stokes, US 5,512,879): exit reader + strap-cut alarm, on a central server.
+# RTLS geofence (Chaco, US 7,012,534): band located at the strongest live agent; alarm when it is outside
+# the ward with no staff badge beside it for k s, plus tamper and exit alarms; central server.
+# k is calibrated to the same budget of 1 false alarm per 8-h shift. No extra random draws are used,
+# so every other result in this notebook is unchanged.
+from scipy.stats import chi2
+WARDZ = {'Ward', 'Camera'}
+def alarms_b(ep, m, k):
+    if m == 'tamper':
+        a = ep['rfid'] | ep['cut']
+    else:
+        out = np.array([(z is not None and z not in WARDZ) for z in ep['nn']]) & ~ep['badge']
+        a = persist(out, k) | ep['cut'] | ep['rfid']
+    if not ep['server_up']: a = np.zeros_like(a)
+    return a
+KB = {'tamper': None}
+KB['geofence'] = next(k for k in range(1, 121) if sum(n_alarms(alarms_b(e, 'geofence', k)) for e in CAL) / hours <= BUDGET)
+def pois(n, h): return ((chi2.ppf(.025, 2 * n) / 2 if n else 0) / h * 8, chi2.ppf(.975, 2 * n + 2) / 2 / h * 8)
+def wil(x, n, z=1.96):
+    p = x / n; d = 1 + z * z / n; c = (p + z * z / (2 * n)) / d; w = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return 100 * (c - w), 100 * (c + w)
+brng = np.random.default_rng(1)
+def bmed(t): return np.percentile([np.median(brng.choice(t, len(t))) for _ in range(2000)], [2.5, 97.5])
+res_b = {}
+for m in ['tamper', 'geofence']:
+    nfa = sum(n_alarms(alarms_b(e, m, KB[m])) for e in normal)
+    tr = [n_alarms(alarms_b(e, m, KB[m])) > 0 for e in normal if e['kind'] == 'T']
+    r = {'k': KB[m], 'false_alarms_per_shift': nfa / h_norm * 8, 'FA_CI': pois(nfa, h_norm),
+         'transfers_with_alarm_%': 100 * np.mean(tr), 'TR_CI': wil(sum(tr), len(tr))}
+    for kk in ['A1', 'A2', 'A3']:
+        out = [outcome(e, alarms_b(e, m, KB[m])) for e in abduct if e['kind'] == kk]
+        d = sum(o[1] for o in out); tt = [o[0] for o in out if o[1]]
+        r[f'{kk}_detected_%'] = 100 * d / len(out); r[f'{kk}_det_CI'] = wil(d, len(out))
+        r[f'{kk}_median_s'] = float(np.median(tt)); r[f'{kk}_median_CI'] = bmed(np.array(tt))
+    r['A1_warning_before_escape_s'] = float(np.median([e['t_escape'] - e['t_remove'] - outcome(e, alarms_b(e, m, KB[m]))[0]
+                                                       for e in abduct if e['kind'] == 'A1']))
+    rob_b = []
+    for j, pf in enumerate([0.0, 0.1, 0.2, 0.3, 0.4]):     # same episodes as Cell 9
+        eps = make({'N': 100, 'T': 100, 'A1': 100, 'A2': 100, 'A3': 100}, SEED + 10 + j, p_fail=pf, p_srv=pf)
+        ab = [e for e in eps if e['t_remove'] is not None]; nm = [e for e in eps if e['t_remove'] is None]
+        rob_b.append((100 * np.mean([outcome(e, alarms_b(e, m, KB[m]))[1] for e in ab]),
+                      sum(n_alarms(alarms_b(e, m, KB[m])) for e in nm) / (sum(e['T'] for e in nm) / 3600) * 8))
+    r['robustness_pf_0_to_0.4'] = rob_b
+    res_b[m] = r
+    print(m, {k: (np.round(v, 2).tolist() if not isinstance(v, (int, type(None))) else v) for k, v in r.items()})
+json.dump(res_b, open('paper4_patent_baselines.json', 'w'), indent=1, default=lambda o: np.asarray(o).tolist())
+print('Cell 7b done: saved paper4_patent_baselines.json')
 
 # %% Cell 8 — Experiment 2: time to detection (Kaplan-Meier survival curves)
 fig, axs = plt.subplots(1, 3, figsize=(10, 3.3), sharey=True)

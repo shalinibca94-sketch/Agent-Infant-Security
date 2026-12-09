@@ -16,9 +16,10 @@ The framework uses low-cost microcontroller agents on the infant band, at the cr
 
 | Path | Content |
 |---|---|
-| `paper4_simulation.ipynb` | Colab/Jupyter notebook: Cells 1–13 reproduce Sections 6.1–6.7; Cells 14–16 add the ICVD camera evidence (Section 6.8) |
+| `paper4_simulation.ipynb` | Colab/Jupyter notebook: Cells 1–13 reproduce Sections 6.1–6.7; Cell 7b adds the two patent-based baselines (tag + tamper, RTLS geofence); Cells 14–16 add the ICVD camera evidence (Section 6.8) |
 | `paper4_simulation.py` | The same code as a plain Python script |
 | `results/paper4_results.json` | Thresholds, main results (Table 7), Kaplan–Meier medians, robustness (Table 8) |
+| `results/paper4_patent_baselines.json` | Tag-and-tamper and RTLS-geofence baselines: main results with 95% CIs and robustness to device failure (IEEE IoT-J version, Tables IV–V) |
 | `results/paper4_extra_results.json` | Weight sensitivity (Table 9) and McNemar test |
 | `icvd/icvd_detector.py` | ICVD crib-take detector: feature extraction, training, validation and unseen-camera scores (Tables 10–11) |
 | `rssi/real_rssi_localisation.py` | Real-signal test of the localiser on the public UCI BLE RSSI dataset (Section 6.9, Table 14) |
