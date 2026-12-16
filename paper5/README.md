@@ -32,7 +32,8 @@ Files in `colab_cells/` are Colab cells; run them in file-number order in one se
 | 03 Cell 14 | Bootstrap 95% confidence intervals | `paper5_confidence_intervals.json` |
 | 04 Cell R1 | RQ3: role check inside the Paper 4 agents (stolen-badge abductions) | `paper5_rq3_results.json` |
 | 05–08 Cells M1, M2, M6, M7 | MM-OR: inspect, build role table from masks and poses, leave-one-surgery-out and person-change tests | `paper5_mmor_roles.npz`, `paper5_mmor_results.npz` |
-| 09 Cell F1 | Data for the Kaplan–Meier, 3D-surface and dual-axis trade-off figures | `paper5_fig_data.json` |
+| 09 Cell F1 | Data for the 3D-surface and dual-axis trade-off figures | `paper5_fig_data.json` |
+| 10 Cell F2 | Time from pick-up to first alert for every stolen-badge abduction (competing-risk survival curves) | `paper5_time_to_alert.json` |
 
 Cells 02–03 need `paper5_4DOR_roles.npz` and `paper5_behaviour_features.npz`, produced by the 4D-OR
 preparation cells (download of the small label/pose files, role labels, 3D poses and behaviour features);
