@@ -1,0 +1,173 @@
+{
+ "RQ1_4DOR_LOSO_macroF1": {
+  "position_only": 0.823,
+  "posture_only": 0.727,
+  "single_frame": [
+   0.852,
+   0.843,
+   0.86
+  ],
+  "window_5s": [
+   0.859,
+   0.85,
+   0.866
+  ],
+  "shuffled_control": 0.247,
+  "per_take_single_frame": {
+   "1": 0.92,
+   "3": 0.96,
+   "5": 0.91,
+   "7": 0.74,
+   "9": 0.69,
+   "10": 0.85
+  },
+  "per_role_single_frame": {
+   "head_surgeon": 0.92,
+   "assistant_surgeon": 0.97,
+   "circulating_nurse": 0.85,
+   "anaesthetist": 0.66
+  }
+ },
+ "RQ1_4DOR_visible_crops_v2": {
+  "n": 4525,
+  "attire_full": [
+   0.748,
+   0.733,
+   0.761
+  ],
+  "attire_background_masked": [
+   0.696,
+   0.682,
+   0.709
+  ],
+  "behaviour": [
+   0.875,
+   0.863,
+   0.887
+  ],
+  "average_fusion": 0.875,
+  "masked_attire_shuffled": 0.244
+ },
+ "RQ1_MMOR_LOSO": {
+  "detections": 25066,
+  "surgeries": 12,
+  "position_only": 0.642,
+  "posture_only": 0.684,
+  "position_posture": 0.772,
+  "shuffled_control": 0.164,
+  "per_role": {
+   "head_surgeon": 0.8,
+   "assistant": 0.71,
+   "circulator": 0.7,
+   "nurse": 0.93,
+   "anaesthetist": 0.61,
+   "mps": 0.88
+  }
+ },
+ "RQ1_MMOR_person_change": {
+  "train": "001-035",
+  "test": "036-038",
+  "accuracy": 0.794,
+  "macro_f1": 0.701,
+  "seen_pairs": 0.882,
+  "new_pairs": 0.451,
+  "A_circulator_correct_pct": 44.5,
+  "A_old_role_pct": 0.5,
+  "K_assistant_correct_pct": 76.9,
+  "K_anaesthetist_correct_pct": 28.2,
+  "B_anaesthetist_correct_pct": 18.2,
+  "B_n": 11
+ },
+ "RQ2_caught_at_5pct_genuine_rejection_pct": {
+  "attire": {
+   "stolen": [
+    72.2,
+    69.3,
+    74.3
+   ],
+   "costume": [
+    8.0,
+    7.1,
+    8.8
+   ]
+  },
+  "behaviour": {
+   "stolen": [
+    93.1,
+    91.1,
+    94.5
+   ],
+   "costume": [
+    93.1,
+    91.1,
+    94.5
+   ]
+  },
+  "average": {
+   "stolen": [
+    90.9,
+    88.7,
+    92.4
+   ],
+   "costume": [
+    23.2,
+    20.0,
+    26.4
+   ]
+  },
+  "minimum": {
+   "stolen": [
+    92.6,
+    91.1,
+    94.2
+   ],
+   "costume": [
+    91.9,
+    90.3,
+    93.5
+   ]
+  },
+  "minimum_masked_attire": {
+   "stolen": 92.0,
+   "costume": 91.6
+  }
+ },
+ "RQ3_ward_simulation": [
+  {
+   "setting": "Paper 4 alone",
+   "fa_shift": 0.94,
+   "transfer_fa_pct": 0.3,
+   "A4_detected_pct": 99.0,
+   "A4_in_ward_pct": 0.0,
+   "median_s": 45.5
+  },
+  {
+   "setting": "role check q=1%",
+   "tau": 0.48,
+   "fa_shift": 1.07,
+   "transfer_fa_pct": 2.7,
+   "A4_detected_pct": 100,
+   "A4_in_ward_pct": 71.0,
+   "median_s": 4
+  },
+  {
+   "setting": "role check q=2%",
+   "budget_met": false,
+   "fa_shift": 1.47,
+   "transfer_fa_pct": 3.7,
+   "A4_detected_pct": 99.5,
+   "A4_in_ward_pct": 80.5,
+   "median_s": 4
+  },
+  {
+   "setting": "role check q=5%",
+   "budget_met": false,
+   "fa_shift": 1.87,
+   "transfer_fa_pct": 4.7,
+   "A4_detected_pct": 100,
+   "A4_in_ward_pct": 91.5,
+   "median_s": 4
+  }
+ ],
+ "note": "95% CIs are bootstrap percentiles [value, low, high]; see paper5/README.md"
+}

@@ -85,3 +85,7 @@ Code: MIT License (see `LICENSE`).
 ## Contact
 
 Shalini N, Department of Computer Science and Engineering, Alliance School of Advanced Computing, Alliance University, Bengaluru, India. Email: shaliniPHD724@ced.alliance.edu.in
+
+## Paper 5: enrolment-free staff role verification
+
+The follow-up work, which adds a camera-based role check to the transfer token, is in [`paper5/`](paper5/README.md).
