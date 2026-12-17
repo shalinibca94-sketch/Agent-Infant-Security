@@ -17,6 +17,7 @@ trained weights derived from CryCeleb2023 are redistributed.
 | 09 | Large pretrained reference: YAMNet zero-shot and frozen-embedding probe on the same clips |
 | 10 | Cry reason (RQ4) on Donate-a-Cry: device-grouped 5-fold CV, three feature sets, chance level and permutation test |
 | 11 | Leakage check: the same reason task under leaky protocols (window split with oversampling; random recording split) vs device-grouped |
+| 12 | Cot spacing: cooperative attribution vs inter-band attenuation 0-30 dB (`p6_results_cell12.json`) |
 
 Results: `results/paper6_results_summary.json` (Cells 5, 6, 9-11) and `results/p6_results_cell8.json` (two-band alerting, per-bout times).
 
