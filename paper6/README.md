@@ -12,5 +12,6 @@ trained weights derived from CryCeleb2023 are redistributed.
 | 04 | 1-s mixtures at controlled SNR (quiet, speech, alarm, environment, mixed) and log-mel features |
 | 05 | Hand-crafted baseline and band-sized DS-CNN (about 29k parameters); recall by noise type and SNR; cross-dataset clip tests |
 | 06 | Full-integer 8-bit model for the band (size, accuracy vs float); which non-cry sounds trigger the detector; consecutive-window alert rule |
+| 07 | 20 h of continuous ward audio (test infants and test sounds only) with own and neighbour cry bouts; alert rule sweep (threshold, k consecutive windows, loudness gate); false alerts per hour, bout recall, time to alert |
 
 `p6lib.py` holds the mixing, synthetic alarm and feature code used by every cell.

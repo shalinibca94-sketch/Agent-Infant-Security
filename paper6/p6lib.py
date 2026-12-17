@@ -107,3 +107,83 @@ def windows(x, hop=N // 2):
     x = x.astype(np.float32) / 32768.0
     if len(x) < N: x = np.pad(x, (0, N - len(x)))
     return [x[s:s + N] for s in range(0, len(x) - N + 1, hop)]
+
+
+# ---------------------------------------------------------------- continuous ward streams (Cell 7)
+def _concat(pool, n, rng, gap=(0.0, 0.0)):
+    out, L = [], 0
+    while L < n:
+        x = pool[rng.integers(len(pool))].astype(np.float32) / 32768.0
+        if rms(x) > 1e-4: x = x / rms(x)
+        g = np.zeros(int(rng.uniform(*gap) * SR), np.float32)
+        out += [x, g]; L += len(x) + len(g)
+    return np.concatenate(out)[:n]
+
+
+def bg_segment(kind, pools, rng, n):
+    """Background of one kind lasting n samples (rms 1), with a low noise floor."""
+    if kind == 'quiet':
+        b = pink(rng, n)
+    elif kind == 'speech':
+        b = _concat(pools['speech'], n, rng, gap=(0.2, 2.0))
+    elif kind == 'alarm':
+        env = np.zeros(n, np.float32); s = 0
+        while s < n:                                     # alarm bursts of 3-10 s separated by 2-10 s of quiet
+            on = int(rng.uniform(3, 10) * SR); env[s:s + on] = 1; s += on + int(rng.uniform(2, 10) * SR)
+        b = alarm(rng, n) * env + pink(rng, n) * 0.05
+    elif kind == 'environment':
+        b = _concat(pools['env'], n, rng)
+    elif kind == 'mixed':
+        parts = [bg_segment(k, pools, rng, n) for k in ('speech', 'alarm', 'environment')]
+        b = sum(p * 10 ** (rng.uniform(-6, 6) / 20) for p in parts)
+    b = b / rms(b) + pink(rng, n) * 10 ** (-30 / 20)
+    return (b / rms(b)).astype(np.float32)
+
+
+def cry_bout(segs, rng, dur):
+    """One crying bout of about `dur` seconds from one infant: its expirations in random order, 0.2-0.8 s pauses."""
+    out, L = [], 0
+    while L < dur * SR:
+        x = segs[rng.integers(len(segs))].astype(np.float32) / 32768.0
+        g = np.zeros(int(rng.uniform(0.2, 0.8) * SR), np.float32)
+        out += [x, g]; L += len(x) + len(g)
+    y = np.concatenate(out); act = np.concatenate([np.ones(len(o), bool) if i % 2 == 0 else np.zeros(len(o), bool)
+                                                   for i, o in enumerate(out)])
+    return y, act
+
+
+def ward_stream(cry_by_baby, pools, rng, seconds=600, n_bouts=(1, 3), neighbour=True):
+    """Continuous ward audio for one band. Returns signal, own-cry sample mask, own bouts, neighbour bouts.
+    Own cries: SNR -5..20 dB over the local background. Neighbour cries (another infant about 2 m away):
+    the same SNR range lowered by 20 dB, labelled non-cry for this band."""
+    n = seconds * SR; y = np.zeros(n, np.float32); bgl = np.zeros(n, np.float32); s = 0
+    while s < n:                                          # background segments of 5-30 s, level varies +-6 dB
+        m = min(int(rng.uniform(5, 30) * SR), n - s); k = NOISE_TYPES[rng.integers(len(NOISE_TYPES))]
+        g = 10 ** (rng.uniform(-6, 6) / 20)
+        y[s:s + m] = bg_segment(k, pools, rng, m) * g; bgl[s:s + m] = g; s += m
+    babies = list(cry_by_baby); mask = np.zeros(n, bool); own, nb = [], []
+    def place(lst, nb_flag):
+        for _ in range(100):
+            d = rng.uniform(10, 60); st = int(rng.uniform(5, seconds - d - 5) * SR); en = st + int(d * SR)
+            if all(en + 30 * SR < a or st > b + 30 * SR for a, b, *_ in own + nb): break
+        else: return
+        bb = babies[rng.integers(len(babies))]
+        c, act = cry_bout(cry_by_baby[bb], rng, d); c = c[:en - st]; act = act[:en - st]
+        snr = rng.uniform(-5, 20) - (20 if nb_flag else 0)
+        ref = np.median(bgl[st:en])
+        y[st:st + len(c)] += c * (ref * 10 ** (snr / 20) / rms(c[act]))
+        if not nb_flag: mask[st:st + len(c)] |= act
+        lst.append((st, st + len(c), snr))
+    for _ in range(int(rng.integers(n_bouts[0], n_bouts[1] + 1))): place(own, False)
+    if neighbour:
+        for _ in range(int(rng.integers(0, 3))): place(nb, True)
+    y = y * (10 ** (rng.uniform(-35, -25) / 20) / rms(y))
+    return np.clip(y, -1, 1).astype(np.float32), mask, own, nb
+
+
+def stream_windows(y, mask, hop=N // 2):
+    """Log-mel of every 1-s window (0.5-s hop), window level in dB, and own-cry label (>= 0.3 s of cry)."""
+    X, E, lab = [], [], []
+    for s in range(0, len(y) - N + 1, hop):
+        w = y[s:s + N]; X.append(logmel(w)); E.append(20 * np.log10(rms(w))); lab.append(mask[s:s + N].sum() >= MIN_CRY)
+    return np.array(X, np.float16), np.array(E, np.float32), np.array(lab)
