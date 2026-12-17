@@ -187,3 +187,34 @@ def stream_windows(y, mask, hop=N // 2):
     for s in range(0, len(y) - N + 1, hop):
         w = y[s:s + N]; X.append(logmel(w)); E.append(20 * np.log10(rms(w))); lab.append(mask[s:s + N].sum() >= MIN_CRY)
     return np.array(X, np.float16), np.array(E, np.float32), np.array(lab)
+
+
+def ward_pair(cry_by_baby, pools, rng, seconds=600, n_bouts=(1, 3), atten=(10, 30)):
+    """Two neighbouring bands (A, B) in the same ward. Shared background (each band +-3 dB), baby A cries
+    into band A at SNR -5..20 dB and into band B `atten` dB quieter (10-30 dB, drawn per bout), and vice versa.
+    Returns (yA, yB, maskA, maskB, boutsA, boutsB); bouts are (start, end, snr_at_own_band, atten)."""
+    n = seconds * SR; bg = np.zeros(n, np.float32); lvl = np.zeros(n, np.float32); s = 0
+    while s < n:
+        m = min(int(rng.uniform(5, 30) * SR), n - s); k = NOISE_TYPES[rng.integers(len(NOISE_TYPES))]
+        g = 10 ** (rng.uniform(-6, 6) / 20); bg[s:s + m] = bg_segment(k, pools, rng, m) * g; lvl[s:s + m] = g; s += m
+    gA, gB = 10 ** (rng.uniform(-3, 3) / 20), 10 ** (rng.uniform(-3, 3) / 20)
+    yA = bg * gA + pink(rng, n) * 0.02; yB = bg * gB + pink(rng, n) * 0.02
+    mA = np.zeros(n, bool); mB = np.zeros(n, bool); bA, bB = [], []
+    babies = list(cry_by_baby); taken = []
+    for owner in ['A'] * int(rng.integers(n_bouts[0], n_bouts[1] + 1)) + ['B'] * int(rng.integers(n_bouts[0], n_bouts[1] + 1)):
+        for _ in range(100):
+            d = rng.uniform(10, 60); st = int(rng.uniform(5, seconds - d - 5) * SR); en = st + int(d * SR)
+            if all(en + 30 * SR < a or st > b + 30 * SR for a, b in taken): break
+        else: continue
+        taken.append((st, en))
+        c, act = cry_bout(cry_by_baby[babies[rng.integers(len(babies))]], rng, d); c = c[:en - st]; act = act[:en - st]
+        snr = rng.uniform(-5, 20); att = rng.uniform(*atten); ref = np.median(lvl[st:en])
+        amp = c * (ref * 10 ** (snr / 20) / rms(c[act]))
+        if owner == 'A':
+            yA[st:st + len(c)] += amp * gA; yB[st:st + len(c)] += amp * gA * 10 ** (-att / 20)
+            mA[st:st + len(c)] |= act; bA.append((st, st + len(c), snr, att))
+        else:
+            yB[st:st + len(c)] += amp * gB; yA[st:st + len(c)] += amp * gB * 10 ** (-att / 20)
+            mB[st:st + len(c)] |= act; bB.append((st, st + len(c), snr, att))
+    gain = 10 ** (rng.uniform(-35, -25) / 20) / rms(bg)
+    return (np.clip(yA * gain, -1, 1).astype(np.float32), np.clip(yB * gain, -1, 1).astype(np.float32), mA, mB, bA, bB)
