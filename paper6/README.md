@@ -11,5 +11,6 @@ trained weights derived from CryCeleb2023 are redistributed.
 | 03 | Resample to 8 kHz; split every source before mixing (CryCeleb by infant, ESC-50 by fold, LibriSpeech by speaker) |
 | 04 | 1-s mixtures at controlled SNR (quiet, speech, alarm, environment, mixed) and log-mel features |
 | 05 | Hand-crafted baseline and band-sized DS-CNN (about 29k parameters); recall by noise type and SNR; cross-dataset clip tests |
+| 06 | Full-integer 8-bit model for the band (size, accuracy vs float); which non-cry sounds trigger the detector; consecutive-window alert rule |
 
 `p6lib.py` holds the mixing, synthetic alarm and feature code used by every cell.
