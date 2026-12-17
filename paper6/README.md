@@ -15,5 +15,6 @@ trained weights derived from CryCeleb2023 are redistributed.
 | 07 | 20 h of continuous ward audio (test infants and test sounds only) with own and neighbour cry bouts; alert rule sweep (threshold, k consecutive windows, loudness gate); false alerts per hour, bout recall, time to alert |
 | 08 | Two neighbouring bands (shared ward background, 10-30 dB attenuation between cots): cooperative cry attribution measured directly |
 | 09 | Large pretrained reference: YAMNet zero-shot and frozen-embedding probe on the same clips |
+| 10 | Cry reason (RQ4) on Donate-a-Cry: device-grouped 5-fold CV, three feature sets, chance level and permutation test |
 
 `p6lib.py` holds the mixing, synthetic alarm and feature code used by every cell.
