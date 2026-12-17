@@ -1,0 +1,121 @@
+{
+ "cell5_test": {
+  "hgb": {
+   "auc": 0.9876,
+   "recall_at_fp": [
+    0.91,
+    0.036
+   ],
+   "dac_clip_auc": 0.8336,
+   "esc_clip_auc": 0.9106
+  },
+  "dscnn": {
+   "auc": 0.9965,
+   "recall_at_fp": [
+    0.983,
+    0.039
+   ],
+   "dac_clip_auc": 0.9678,
+   "esc_clip_auc": 0.9824,
+   "params": 29233,
+   "macs": 1690000.0
+  }
+ },
+ "cell6_int8": {
+  "size_kB": {
+   "float32": 115.5,
+   "int8": 53.3
+  },
+  "auc": 0.996,
+  "dac_clip_auc": 0.9639,
+  "esc_clip_auc": 0.9787,
+  "decision_agreement": 0.9981
+ },
+ "cell9_yamnet": {
+  "params": 3751369,
+  "zeroshot": {
+   "auc": 0.9606,
+   "recall_at_fp": [
+    0.859,
+    0.049
+   ],
+   "dac": 0.9906,
+   "esc": 0.9988
+  },
+  "probe": {
+   "auc": 0.9828,
+   "recall_at_fp": [
+    0.926,
+    0.042
+   ],
+   "dac": 0.9737,
+   "esc": 0.9895
+  }
+ },
+ "cell10_reason_balanced_acc_perm_p": {
+  "hungry": {
+   "handcrafted": [
+    0.545,
+    0.118
+   ],
+   "dscnn": [
+    0.564,
+    0.078
+   ],
+   "yamnet": [
+    0.518,
+    0.216
+   ]
+  },
+  "pain": {
+   "handcrafted": [
+    0.477,
+    0.804
+   ],
+   "dscnn": [
+    0.496,
+    0.647
+   ],
+   "yamnet": [
+    0.481,
+    0.627
+   ]
+  },
+  "five": {
+   "handcrafted": [
+    0.185,
+    0.706
+   ],
+   "dscnn": [
+    0.177,
+    0.706
+   ],
+   "yamnet": [
+    0.195,
+    0.588
+   ]
+  }
+ },
+ "cell11_leakage_dscnn_balanced_acc": {
+  "hungry": [
+   0.986,
+   0.507,
+   0.497
+  ],
+  "pain": [
+   0.999,
+   0.499,
+   0.5
+  ],
+  "five": [
+   1.0,
+   0.2,
+   0.2
+  ],
+  "protocols": [
+   "A windows oversampled",
+   "B recordings random",
+   "C device-grouped"
+  ]
+ }
+}

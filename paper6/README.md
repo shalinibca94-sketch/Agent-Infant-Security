@@ -18,4 +18,6 @@ trained weights derived from CryCeleb2023 are redistributed.
 | 10 | Cry reason (RQ4) on Donate-a-Cry: device-grouped 5-fold CV, three feature sets, chance level and permutation test |
 | 11 | Leakage check: the same reason task under leaky protocols (window split with oversampling; random recording split) vs device-grouped |
 
+Results: `results/paper6_results_summary.json` (Cells 5, 6, 9-11) and `results/p6_results_cell8.json` (two-band alerting, per-bout times).
+
 `p6lib.py` holds the mixing, synthetic alarm and feature code used by every cell.
