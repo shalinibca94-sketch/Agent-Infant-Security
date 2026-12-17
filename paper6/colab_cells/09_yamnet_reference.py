@@ -20,7 +20,9 @@ pools = {s: {'speech': P[f'sp_{s}'], 'env': P[f'bg_{s}']} for s in ['train', 'va
 
 yam = hub.load('https://tfhub.dev/google/yamnet/1')
 names = [r['display_name'] for r in csv.DictReader(io.StringIO(tf.io.read_file(yam.class_map_path()).numpy().decode()))]
-CRY = names.index('Baby cry, infant cry'); nparams = int(sum(np.prod(v.shape) for v in yam.variables))
+CRY = names.index('Baby cry, infant cry')
+_ck = os.path.join(hub.resolve('https://tfhub.dev/google/yamnet/1'), 'variables', 'variables')
+nparams = int(sum(np.prod(sh) for nm, sh in tf.train.list_variables(_ck) if 'save_counter' not in nm and len(sh) > 0))
 print(f'YAMNet loaded: {nparams:,} parameters; class {CRY} = "{names[CRY]}"')
 
 @tf.function(input_signature=[tf.TensorSpec([16000], tf.float32)])
