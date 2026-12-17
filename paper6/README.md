@@ -16,5 +16,6 @@ trained weights derived from CryCeleb2023 are redistributed.
 | 08 | Two neighbouring bands (shared ward background, 10-30 dB attenuation between cots): cooperative cry attribution measured directly |
 | 09 | Large pretrained reference: YAMNet zero-shot and frozen-embedding probe on the same clips |
 | 10 | Cry reason (RQ4) on Donate-a-Cry: device-grouped 5-fold CV, three feature sets, chance level and permutation test |
+| 11 | Leakage check: the same reason task under leaky protocols (window split with oversampling; random recording split) vs device-grouped |
 
 `p6lib.py` holds the mixing, synthetic alarm and feature code used by every cell.
