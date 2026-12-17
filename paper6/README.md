@@ -14,5 +14,6 @@ trained weights derived from CryCeleb2023 are redistributed.
 | 06 | Full-integer 8-bit model for the band (size, accuracy vs float); which non-cry sounds trigger the detector; consecutive-window alert rule |
 | 07 | 20 h of continuous ward audio (test infants and test sounds only) with own and neighbour cry bouts; alert rule sweep (threshold, k consecutive windows, loudness gate); false alerts per hour, bout recall, time to alert |
 | 08 | Two neighbouring bands (shared ward background, 10-30 dB attenuation between cots): cooperative cry attribution measured directly |
+| 09 | Large pretrained reference: YAMNet zero-shot and frozen-embedding probe on the same clips |
 
 `p6lib.py` holds the mixing, synthetic alarm and feature code used by every cell.
