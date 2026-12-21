@@ -9,3 +9,4 @@ Google Drive (paper7_data).
 | 01 | Download PICS annotations and respiration signals; check every infant's record |
 | 02 | Heart-rate and breathing series at 4 Hz; onsets verified against the slow-beat rule |
 | 03 | 60-s windows, warning labels per horizon, 17 hand-crafted features, band-model input |
+| 04 | Four models (monitor rule, logistic regression, gradient boosting, tiny CNN), leave-one-infant-out, horizons 5-60 s |
