@@ -1,0 +1,9 @@
+# Paper 7 — Bradycardia early warning on the infant band
+
+Data: PhysioNet Preterm Infant Cardio-Respiratory Signals (PICS) database, Open Data Commons Attribution v1.0
+(cite Gee et al., IEEE TBME 2017, and PhysioNet). Run the Colab cells in order; results are saved to
+Google Drive (paper7_data).
+
+| Cell | Purpose |
+|---|---|
+| 01 | Download PICS annotations and respiration signals; check every infant's record |
