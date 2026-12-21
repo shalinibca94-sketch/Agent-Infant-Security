@@ -7,3 +7,4 @@ Google Drive (paper7_data).
 | Cell | Purpose |
 |---|---|
 | 01 | Download PICS annotations and respiration signals; check every infant's record |
+| 02 | Heart-rate and breathing series at 4 Hz; onsets verified against the slow-beat rule |
