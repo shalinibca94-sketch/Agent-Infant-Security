@@ -1,4 +1,4 @@
-# %% Paper 7 · Cell 9 — from ECG to the band's MAX30102 PPG sensor
+# %% Paper 7 · Cell 9 (version 2: breathing wobble capped, see Cell 9b) — from ECG to the band's MAX30102 PPG sensor
 # Needs Drive mounted and Cells 1-4 finished. CPU runtime is fine. About 40-60 minutes; resumable per infant.
 # The band measures pulse with a MAX30102 optical sensor (photoplethysmography, PPG), not ECG. PICS has no PPG,
 # so we synthesise a MAX30102-like signal for every infant from its real beat times and breathing:
@@ -51,7 +51,8 @@ def synth_ppg(tb, dur, ramp4, lvl, rng):
         i = int(t * FSP)
         if 0 <= i < n - len(shape): x[i:i + len(shape)] += a * shape
     amp_r = np.interp(np.arange(n) / FSP, np.arange(len(ramp4)) / FS4, np.nan_to_num(ramp4))
-    amp_r = amp_r / (np.median(amp_r[amp_r > 0]) + 1e-9)                       # 1 = normal breathing, 0 = pause
+    amp_r = np.clip(amp_r / (np.median(amp_r[amp_r > 0]) + 1e-9), 0, 1.5)       # 1 = normal breathing, 0 = pause;
+    # capped at 1.5 x normal: larger values in the breathing channel are movement, which is modelled separately (Cell 9b)
     rate = 0.8 + 0.15 * np.sin(2 * np.pi * np.arange(n) / FSP / 600 + rng.uniform(0, 6.3))   # 40-57 breaths/min
     x += (0.15 * amp_r * np.sin(2 * np.pi * np.cumsum(rate) / FSP)).astype(np.float32)        # breathing-induced wander
     x += rng.normal(0, np.sqrt(np.mean(x ** 2) / 10 ** (P['snr_db'] / 10)), n).astype(np.float32)
@@ -88,7 +89,7 @@ def match(tp, td, tol=0.15):
 
 PART = {}
 for n in range(1, 11):
-    f = f'{DRIVE}/p7_cell9_infant{n}.pkl'
+    f = f'{DRIVE}/p7_cell9v2_infant{n}.pkl'
     if os.path.exists(f): PART[n] = pickle.load(open(f, 'rb')); print(f'infant {n:2d}: loaded from Drive'); continue
     he = wfdb.rdheader(f'{DB}/infant{n}_ecg'); fs = float(he.fs); dur = he.sig_len / fs
     tb = wfdb.rdann(f'{DB}/infant{n}_ecg', 'qrsc').sample / fs
@@ -156,5 +157,5 @@ for lvl in LEVELS:
 for lvl in LEVELS:
     print(f'  {lvl}: detector at other thresholds ' + '; '.join(
         f"q={q}: {100*RES[lvl]['detector'][str(q)]['sensitivity']:.1f}% at {RES[lvl]['detector'][str(q)]['false_per_h']:.2f}/h" for q in QS))
-json.dump({'levels': LEVELS, 'results': RES}, open(f'{DRIVE}/p7_results_cell9.json', 'w'), default=float)
-print(f'\nSaved p7_results_cell9.json to Drive ({time.time()-t0:.0f} s). Please paste the output here and upload the file.')
+json.dump({'levels': LEVELS, 'results': RES}, open(f'{DRIVE}/p7_results_cell9_v2.json', 'w'), default=float)
+print(f'\nSaved p7_results_cell9_v2.json to Drive ({time.time()-t0:.0f} s). Please paste the output here and upload the file.')
