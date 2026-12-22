@@ -1,0 +1,51 @@
+infant  1 still   : beats found  98.3%, PPV  99.8%, missing HR   0.0%, warning AUC 0.748 (43 s)
+infant  1 typical : beats found  93.5%, PPV  99.6%, missing HR   1.7%, warning AUC 0.699 (85 s)
+infant  1 active  : beats found  85.9%, PPV  98.7%, missing HR   6.5%, warning AUC 0.675 (124 s)
+infant  2 still   : beats found  94.8%, PPV  98.2%, missing HR   0.1%, warning AUC 0.755 (161 s)
+infant  2 typical : beats found  98.4%, PPV  97.9%, missing HR   1.1%, warning AUC 0.791 (196 s)
+infant  2 active  : beats found  85.1%, PPV  96.3%, missing HR   7.4%, warning AUC 0.728 (230 s)
+infant  3 still   : beats found  95.0%, PPV  98.3%, missing HR   0.1%, warning AUC 0.771 (268 s)
+infant  3 typical : beats found  92.5%, PPV  97.9%, missing HR   1.7%, warning AUC 0.725 (302 s)
+infant  3 active  : beats found  92.3%, PPV  97.4%, missing HR   5.6%, warning AUC 0.823 (337 s)
+infant  4 still   : beats found  92.3%, PPV  99.9%, missing HR   0.0%, warning AUC 0.599 (378 s)
+infant  4 typical : beats found  88.9%, PPV  99.9%, missing HR   1.7%, warning AUC 0.588 (415 s)
+infant  4 active  : beats found  90.2%, PPV  99.3%, missing HR   6.0%, warning AUC 0.599 (451 s)
+infant  5 still   : beats found  98.1%, PPV  98.5%, missing HR   0.1%, warning AUC 0.727 (492 s)
+infant  5 typical : beats found  98.1%, PPV  98.4%, missing HR   1.4%, warning AUC 0.719 (531 s)
+infant  5 active  : beats found  92.3%, PPV  97.7%, missing HR   5.5%, warning AUC 0.702 (569 s)
+infant  6 still   : beats found  98.8%, PPV  99.7%, missing HR   0.0%, warning AUC 0.686 (610 s)
+infant  6 typical : beats found  92.3%, PPV  99.5%, missing HR   1.7%, warning AUC 0.625 (647 s)
+infant  6 active  : beats found  85.5%, PPV  97.6%, missing HR   7.1%, warning AUC 0.600 (686 s)
+infant  7 still   : beats found  96.7%, PPV  99.7%, missing HR   0.0%, warning AUC 0.743 (705 s)
+infant  7 typical : beats found  97.8%, PPV  99.5%, missing HR   1.1%, warning AUC 0.725 (722 s)
+infant  7 active  : beats found  87.1%, PPV  98.7%, missing HR   6.5%, warning AUC 0.686 (740 s)
+infant  8 still   : beats found  98.6%, PPV  99.0%, missing HR   0.0%, warning AUC 0.683 (762 s)
+infant  8 typical : beats found  97.3%, PPV  98.7%, missing HR   1.3%, warning AUC 0.628 (781 s)
+infant  8 active  : beats found  85.4%, PPV  97.6%, missing HR   7.2%, warning AUC 0.659 (801 s)
+infant  9 still   : beats found  92.9%, PPV  99.7%, missing HR   0.0%, warning AUC 0.701 (862 s)
+infant  9 typical : beats found  93.5%, PPV  99.5%, missing HR   1.4%, warning AUC 0.726 (918 s)
+infant  9 active  : beats found  83.9%, PPV  98.8%, missing HR   7.3%, warning AUC 0.684 (972 s)
+infant 10 still   : beats found  99.3%, PPV  95.1%, missing HR   0.0%, warning AUC 0.831 (1011 s)
+infant 10 typical : beats found  88.1%, PPV  94.6%, missing HR   1.9%, warning AUC 0.741 (1045 s)
+infant 10 active  : beats found  91.7%, PPV  94.3%, missing HR   6.0%, warning AUC 0.795 (1081 s)
+detector fold  1 done (1144 s)
+detector fold  2 done (1207 s)
+detector fold  3 done (1269 s)
+detector fold  4 done (1331 s)
+detector fold  5 done (1394 s)
+detector fold  6 done (1458 s)
+detector fold  7 done (1518 s)
+detector fold  8 done (1578 s)
+detector fold  9 done (1645 s)
+detector fold 10 done (1708 s)
+
+MAX30102-like PPG on the band (10 unseen infants, 622 events)
+activity   beats found  PPV    missing HR | dataset rule      | stricter rule     | PPG-trained detector q=0.9998 | 10-s warning AUC
+still        96.5%    98.8%    0.0%   |  85.7%   1.65/h |  62.5%  0.58/h |  47.9%  0.08/h, delay 3.3 s     | 0.724
+typical      94.0%    98.6%    1.5%   |  83.0%   2.29/h |  54.3%  1.20/h |  46.8%  0.37/h, delay 3.4 s     | 0.697
+active       88.0%    97.7%    6.5%   |  62.9%   5.50/h |  40.5%  2.91/h |  39.2%  0.82/h, delay 3.3 s     | 0.695
+  still: detector at other thresholds q=0.999: 84.6% at 0.45/h; q=0.9995: 68.6% at 0.20/h; q=0.9998: 47.9% at 0.08/h; q=0.9999: 33.6% at 0.06/h
+  typical: detector at other thresholds q=0.999: 75.9% at 1.12/h; q=0.9995: 63.8% at 0.69/h; q=0.9998: 46.8% at 0.37/h; q=0.9999: 29.9% at 0.25/h
+  active: detector at other thresholds q=0.999: 62.1% at 2.82/h; q=0.9995: 54.8% at 1.78/h; q=0.9998: 39.2% at 0.82/h; q=0.9999: 25.4% at 0.46/h
+
+Saved p7_results_cell9_v2.json to Drive (1708 s). Please paste the output here and upload the file.
