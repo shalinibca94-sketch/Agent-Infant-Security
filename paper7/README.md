@@ -14,6 +14,7 @@ Google Drive (paper7_data).
 | 06 | Self-calibrated thresholds and 5/10-min watch tier |
 | 07 | Watch-tier check, breathing ablation, band-quality noise |
 | 08 | Noise-trained bradycardia detector and 8-bit network |
+| 09 | MAX30102 (PPG) band sensor: simulated pulse signal from each infant's real beats, on-band beat detector, detection and warning at three activity levels |
 
 Results: `results/` (Cells 2, 5, 7, 8). Main findings: warning AUC 0.758 (boosting) / 0.749 (18.5-kB network) at 10 s
 on unseen infants; at ~1 false alarm/h only 15-19% of events warned, median 4.6-5.6 s; minute-ahead forecasts at chance;
