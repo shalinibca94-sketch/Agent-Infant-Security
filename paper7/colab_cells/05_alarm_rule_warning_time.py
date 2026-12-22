@@ -69,28 +69,37 @@ def train_thresholds(test, models):
     return {m: {q: wquant(v, Ww[tr], q) for q in Q} for m, v in s.items()}
 
 
+import pickle
 GRID = {}; HOURS = {}; NEV = {}
 for n in range(1, 11):
-    models = {'cnn': tf.keras.models.load_model(f'{MOD}/cnn_test{n}.keras', compile=False)}
-    for h in HS:
-        models[f'logreg_h{h}'] = joblib.load(f'{MOD}/logreg_h{h}_test{n}.joblib')
-        models[f'gboost_h{h}'] = joblib.load(f'{MOD}/gboost_h{h}_test{n}.joblib')
-    TH = train_thresholds(n, models); T, SC, onset, hours = score_infant(n, models)
-    HOURS[n] = hours; NEV[n] = len(onset)
-    for m, sc in SC.items():
-        for q in Q:
-            for k in KS:
-                al = alarms(sc, T, k, TH[m][q], onset)
-                lead = []
-                for o in onset:
-                    a = al[(al >= o - PRE) & (al <= o)]
-                    lead.append(float(o - a.min()) if len(a) else -1.0)  # -1 = no early warning
-                # every alarm that is not the early warning of some onset is a false alarm
-                tp_alarms = sum(1 for a in al if np.any((onset >= a) & (onset - a <= PRE)))
-                fa = int(len(al) - tp_alarms)
-                GRID.setdefault(m, {}).setdefault(f'{q}_{k}', {'lead': [], 'fa': 0})
-                GRID[m][f'{q}_{k}']['lead'] += lead; GRID[m][f'{q}_{k}']['fa'] += fa
-    print(f'infant {n:2d}: {len(onset)} events, {hours:.1f} event-free hours scored ({time.time()-t0:.0f} s)')
+    part = f'{DRIVE}/p7_cell5_infant{n}.pkl'                         # resumable: finished infants are kept on Drive
+    if os.path.exists(part):
+        P = pickle.load(open(part, 'rb')); print(f'infant {n:2d}: loaded from Drive (already done)')
+    else:
+        models = {'cnn': tf.keras.models.load_model(f'{MOD}/cnn_test{n}.keras', compile=False)}
+        for h in HS:
+            models[f'logreg_h{h}'] = joblib.load(f'{MOD}/logreg_h{h}_test{n}.joblib')
+            models[f'gboost_h{h}'] = joblib.load(f'{MOD}/gboost_h{h}_test{n}.joblib')
+        TH = train_thresholds(n, models); T, SC, onset, hours = score_infant(n, models)
+        P = {'hours': hours, 'events': len(onset), 'grid': {}}
+        for m, sc in SC.items():
+            for q in Q:
+                for k in KS:
+                    al = alarms(sc, T, k, TH[m][q], onset)
+                    lead = []
+                    for o in onset:
+                        a = al[(al >= o - PRE) & (al <= o)]
+                        lead.append(float(o - a.min()) if len(a) else -1.0)  # -1 = no early warning
+                    # every alarm that is not the early warning of some onset is a false alarm
+                    tp_alarms = sum(1 for a in al if np.any((onset >= a) & (onset - a <= PRE)))
+                    P['grid'].setdefault(m, {})[f'{q}_{k}'] = {'lead': lead, 'fa': int(len(al) - tp_alarms)}
+        pickle.dump(P, open(part, 'wb'))
+        print(f'infant {n:2d}: {P["events"]} events, {P["hours"]:.1f} event-free hours scored ({time.time()-t0:.0f} s)')
+    HOURS[n] = P['hours']; NEV[n] = P['events']
+    for m, g in P['grid'].items():
+        for key, v in g.items():
+            GRID.setdefault(m, {}).setdefault(key, {'lead': [], 'fa': 0})
+            GRID[m][key]['lead'] += v['lead']; GRID[m][key]['fa'] += v['fa']
 
 TOT_H = sum(HOURS.values()); RES = {}
 print(f'\nAll infants: {sum(NEV.values())} events, {TOT_H:.1f} event-free hours')
