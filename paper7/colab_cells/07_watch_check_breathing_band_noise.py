@@ -7,6 +7,8 @@
 #         motion gaps) at four levels. We measure (a) bradycardia DETECTION by the dataset rule (two slow beats)
 #         and by a robust rule (heart rate below 100 bpm for 2.5 s with few missing beats), and (b) the 10-s
 #         warning model trained on clean data.
+import subprocess, sys
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'wfdb'], check=True)
 import os, json, time, warnings, urllib.request, joblib
 import numpy as np, wfdb
 from sklearn.ensemble import HistGradientBoostingClassifier
