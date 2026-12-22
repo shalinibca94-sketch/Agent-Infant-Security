@@ -11,3 +11,4 @@ Google Drive (paper7_data).
 | 03 | 60-s windows, warning labels per horizon, 17 hand-crafted features, band-model input |
 | 04 | Four models (monitor rule, logistic regression, gradient boosting, tiny CNN), leave-one-infant-out, horizons 5-60 s |
 | 05 | Alarm rule on full recordings: warning time vs false alarms per hour, thresholds from training infants |
+| 06 | Self-calibrated thresholds (first 6 h, no labels) and a 5/10-min watch tier; per-second scores saved |
