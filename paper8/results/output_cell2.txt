@@ -1,0 +1,82 @@
+Copyright (c) 2018, Universtitat Jaume I (UJI)
+The data is licensed under CC Attribution 4.0 International (CC BY 4.0).
+The script files are provided under MIT license / X11 license.
+This documentation is licensed under CC0 license.
+
+WiFi measurements database for UJI's library and supporting material.
+Version 2.0 16-08-2018
+
+Directory content:
+
+./      ->      Common utility functions and sample usage Matlab scripts. Additionally, nearAPs.csv identifies the APs (columns in the database) that correspond to the 4 wireless devices closest to the collection area and provides the device position and the emitted AP's characteristics. 
+db/     ->      Database measurements. Within it, each subfolder contains the measurements
+				of each dataset that belongs to a collection month. Each dataset is represented
+				by four files: the RSS, the time, the coordinates, and the identifiers files.
+files/  ->      Matlab functions for loading the measurements.
+ids/    ->      Matlab functions for filtering loaded samples.
+ips/	->      Matlab functions provinding sample IPS methods.
+shelves/ ->     Bookshelves coordinates and related Matlab scripts.
+
+
+Citation request: 
+
+Mendoza-Silva, G.M.; Richter, P.; Torres-Sospedra, J.; Lohan, E.S.; Huerta, J. Long-Term WiFi Fingerprinting Dataset for Research on Robust Indoor Positioning. Data 2018, 3, 3.
+
+G.M. Mendoza-Silva, P. Richter, J. Torres-Sospedra, E.S. Lohan, J. Huerta, A. Cramariuc, "Long-Term Wi-Fi fingerprinting dataset and supporting materi
+
+Loaded 104160 scans x 620 access points -> p8_all.npz
+
+Unique positions: 212  (floor 3: 106, floor 5: 106)
+  training only: 0, test only: 164, both: 48
+  x range 3.1-13.9 m, y range 15.8-30.1 m
+
+Positions used by each campaign type (month 1 and month 2):
+  month 1 trn01: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn02: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn03: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn04: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn05: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn06: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn07: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn08: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn09: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn10: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn11: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn12: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn13: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn14: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 trn15: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 tst01: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 tst02: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 tst03: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 tst04: 68 positions, 816 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 1 tst05: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 2 trn01: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 2 tst01: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 2 tst02: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 2 tst03: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 2 tst04: 68 positions, 816 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+  month 2 tst05: 48 positions, 576 scans, 12 scans per position, floors [np.int64(3), np.int64(5)]
+
+Same positions every month (months 2-25): {'trn01': True, 'tst01': True, 'tst02': True, 'tst03': True, 'tst04': True, 'tst05': True}
+
+Access points with known location (nearAPs.csv):
+ Device  DBColumn  Frequency  AnonSSID   X    Y  Z
+      1         3       2412         1 6.3 29.7  3
+      1         7       2412         2 6.3 29.7  3
+      1         2       5220         1 6.3 29.7  3
+      1         9       5220         2 6.3 29.7  3
+      2        11       2462         1 6.3 15.5  3
+      2        12       2462         2 6.3 15.5  3
+      2        19       5300         1 6.3 15.5  3
+      2        22       5300         2 6.3 15.5  3
+      3        15       2462         1 6.3 29.7  5
+      3        17       2462         2 6.3 29.7  5
+      3        69       5240         1 6.3 29.7  5
+      3        71       5240         2 6.3 29.7  5
+      4        54       2412         1 6.3 15.5  5
+      4        52       2412         2 6.3 15.5  5
+      4        49       5320         1 6.3 15.5  5
+      4        51       5320         2 6.3 15.5  5
+
+Saved p8_results_cell2.json and p8_positions.png to Drive. Please paste the output, upload the JSON, and share a screenshot of the plot.
