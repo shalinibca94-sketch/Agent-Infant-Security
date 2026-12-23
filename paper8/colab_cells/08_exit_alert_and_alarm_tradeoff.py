@@ -3,10 +3,13 @@
 # Part A: the on-band 8-bit network (Cell 6) runs on simulated carry paths in months 2-25: the infant rests 30 s in the
 #   cot area, then is carried along floor 3 towards the exit (about 1 m/s, one scan every 3 s, band conditions).
 #   Exit alert: mean probability of "exit zone or other floor" over the last w scans >= theta.
-#   Alert time is measured from the first scan inside the exit zone (negative = alert while still in the corridor).
+#   The path ends with 15 s at the exit door or lift. Alert time is measured from the first scan inside the exit zone
+#   (negative = alert while still in the corridor); a path counts as alerted if the alert comes before the path ends.
 #   False exit alerts are counted on attack-free streams of scans recorded in the cot area, nursery and corridor.
 # Part B: Cell 7's attack detector with a longer confirmation (k scans in a row) to cut false attack alarms.
 import os, json, time, pickle, urllib.request, contextlib, io, numpy as np
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.neighbors import NearestNeighbors
 DRIVE = '/content/drive/MyDrive/paper8_data'; t0 = time.time(); STEP = 3.0
 D = np.load(f'{DRIVE}/p8_all.npz'); R = D['R'].astype(np.int16)
 month, tst, camp, x, y, floor, tms = D['month'], D['kind'].astype(bool), D['camp'], D['x'], D['y'], D['floor'], D['tms']
@@ -39,6 +42,8 @@ for mo in range(2, 26):
             nxt = pos[(pos[:, 1] < cur[1] - 2) & (pos[:, 1] >= cur[1] - 4.5)]
             if not len(nxt): break
             cur = nxt[rng.integers(len(nxt))]; seq.append(cur)
+        door = pos[pos[:, 1] <= np.quantile(pos[:, 1], 0.08)]                 # waiting at the exit door / lift
+        seq += [door[rng.integers(len(door))] for _ in range(5)]
         idx = [rng.choice(te[(np.round(x[te], 2) == p[0]) & (np.round(y[te], 2) == p[1])]) for p in seq]
         PATHS.append((np.array(idx), p_out(prob(rel(degrade(raw(np.array(idx)), rng))))))
 REST = {'cot area and nursery': [], 'corridor': []}
@@ -64,11 +69,10 @@ print('\nPart A. Exit alert (on-band 8-bit network, band conditions, months 2-25
 print('window  theta | paths alerted before leaving | median alert time vs entering exit zone | false exit alerts per hour: cot/nursery, corridor')
 for w in (1, 3, 5):
     for th in (0.5, 0.6, 0.7, 0.8, 0.9):
-        times, early_rest = [], 0
+        times = []
         for idx, p in PATHS:
             ent = np.where(Z[idx] == 0)[0]; e0 = ent[0] if len(ent) else len(idx) - 1
             a = first_alarm(p[10:], w, th)                                 # after the 30-s rest
-            if a is not None and a + 10 < e0 - 3: early_rest += 1
             times.append(None if a is None else (a + 10 - e0) * STEP)
         got = [t for t in times if t is not None]
         row = {'w': w, 'theta': th, 'alerted': len(got) / len(times), 'median_time_s': float(np.median(got)) if got else None,
