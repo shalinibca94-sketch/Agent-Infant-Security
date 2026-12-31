@@ -54,7 +54,8 @@ def heart_rate(ir):
     if len(x) < FS * 4 or x.mean() < 50000:            # too short, or no finger/skin on sensor
         return None
     k = int(FS * 0.75)
-    x = x - np.convolve(x, np.ones(k) / k, mode='same') # remove the slow baseline
+    xp = np.pad(x, (k // 2, k - 1 - k // 2), mode='edge')
+    x = x - np.convolve(xp, np.ones(k) / k, mode='valid')  # remove the slow baseline
     x = -x                                             # blood pulse lowers the infrared level
     thr = 0.5 * np.std(x)
     peaks, last = [], -FS
