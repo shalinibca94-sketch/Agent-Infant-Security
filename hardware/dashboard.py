@@ -39,6 +39,8 @@ def on_message(client, userdata, msg):
     except (ValueError, UnicodeDecodeError):
         return
     with LOCK:
+        if msg.topic.endswith('/raw'):                 # raw band data is for processor.py, not for display
+            return
         if msg.topic.endswith('/status'):              # band's "I'm OK" / "offline" messages
             STATE['band'] = data
             if data.get('state') == 'online':
