@@ -102,9 +102,14 @@ def main():
         import paho.mqtt.client as mqtt
         client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
         client.username_pw_set('shalini', getpass('Broker password: '))
-        client.connect('localhost', 1883)
-        client.loop_start()
-        print('Connected to the broker; topic infant/bench/vitals')
+        try:
+            client.connect('localhost', 1883)
+            client.loop_start()
+            print('Connected to the broker; topic infant/bench/vitals')
+        except OSError as e:
+            print(f'Could not reach the MQTT broker ({e}). Is Mosquitto running? '
+                  '(sudo systemctl status mosquitto). Continuing without it.')
+            client = None
 
     bus = SMBus(BUS)
     have_max = have_mpu = True
