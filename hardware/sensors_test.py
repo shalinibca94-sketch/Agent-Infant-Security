@@ -156,7 +156,8 @@ def main():
                    'accel_g': [round(a, 2) for a in acc]}
             print(f"{msg['time']}  heart rate: {hr if hr else '--'} bpm  |  "
                   f"temperature: {temp if temp is not None else '--'} C  |  "
-                  f"{'MOVING' if moving else 'still'}  |  skin on sensor: {msg['skin_on_sensor']}")
+                  f"{'MOVING' if moving else 'still'}  |  skin on sensor: {msg['skin_on_sensor']}"
+                  f"  (light level {int(np.mean(ir_buf[-FS:])) if ir_buf else 0})")
             if client:
                 client.publish('infant/bench/vitals', json.dumps(msg))
     except KeyboardInterrupt:
