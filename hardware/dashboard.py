@@ -5,10 +5,14 @@ that updates every 2 seconds: heart rate, temperature, movement, and a 2-minute 
 
 Run (second terminal, while sensors_test.py sends to the broker):
     cd ~/infant && source venv/bin/activate && python dashboard.py
+Demo without any sensors or broker:  python dashboard.py --demo
 Open:  http://shalini.local:8000   (on the Pi itself: http://localhost:8000)
 Stop:  Ctrl+C
 """
 import json
+import math
+import random
+import sys
 import threading
 import time
 from collections import deque
@@ -125,7 +129,33 @@ def index():
     return PAGE
 
 
+class _Msg:
+    def __init__(self, topic, payload): self.topic, self.payload = topic, payload
+
+
+def demo_feed():
+    """Simulated infant readings (no hardware): HR around 140 bpm with a short dip below 100 every ~90 s."""
+    t0 = time.time()
+    while True:
+        t = time.time() - t0
+        hr = 140 + 6 * math.sin(t / 7) + random.gauss(0, 2)
+        if 80 <= (t % 90) < 92:
+            hr = 88 + random.gauss(0, 3)                      # simulated bradycardia episode
+        msg = {'time': time.strftime('%H:%M:%S'), 'heart_rate_bpm': round(hr),
+               'skin_on_sensor': True, 'temperature_c': round(36.5 + 0.1 * math.sin(t / 30), 2),
+               'moving': random.random() < 0.15, 'accel_g': [0, 0, 1]}
+        STATE['broker'] = 'DEMO (simulated data)'
+        on_message(None, None, _Msg('infant/demo/vitals', json.dumps(msg).encode()))
+        time.sleep(2)
+
+
 def main():
+    if '--demo' in sys.argv:
+        threading.Thread(target=demo_feed, daemon=True).start()
+        print('DEMO mode (simulated readings, no sensors or broker needed).')
+        print('Open http://shalini.local:8000 (or http://localhost:8000 on the Pi). Ctrl+C to stop.')
+        uvicorn.run(app, host='0.0.0.0', port=8000, log_level='warning')
+        return
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
     client.username_pw_set('shalini', getpass('Broker password: '))
     client.on_connect, client.on_message = on_connect, on_message
