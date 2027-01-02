@@ -23,7 +23,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse
 
-STATE = {'latest': None, 'received': 0, 'last_time': None, 'broker': 'connecting'}
+STATE = {'latest': None, 'received': 0, 'last_time': None, 'broker': 'connecting', 'band': None}
 HISTORY = deque(maxlen=60)                     # about 2 minutes at one reading every 2 s
 LOCK = threading.Lock()
 
@@ -39,6 +39,11 @@ def on_message(client, userdata, msg):
     except (ValueError, UnicodeDecodeError):
         return
     with LOCK:
+        if msg.topic.endswith('/status'):              # band's "I'm OK" / "offline" messages
+            STATE['band'] = data
+            if data.get('state') == 'online':
+                STATE['last_time'] = time.time()
+            return
         data['topic'] = msg.topic
         STATE['latest'] = data
         STATE['received'] += 1
@@ -55,7 +60,7 @@ def latest():
     with LOCK:
         age = None if STATE['last_time'] is None else round(time.time() - STATE['last_time'], 1)
         return JSONResponse({'latest': STATE['latest'], 'received': STATE['received'],
-                             'seconds_since_last': age, 'broker': STATE['broker'],
+                             'seconds_since_last': age, 'broker': STATE['broker'], 'band': STATE['band'],
                              'history': list(HISTORY)})
 
 
@@ -107,7 +112,8 @@ async function tick(){
   try{
     const r=await fetch('/api/latest'); const j=await r.json(); const s=j.latest;
     const stale = j.seconds_since_last==null || j.seconds_since_last>10;
-    document.getElementById('status').textContent = 'Broker: '+j.broker+(stale?' | NO DATA from band':' | live');
+    const band = j.band ? (' | band '+j.band.state+(j.band.rssi!=null?' ('+j.band.rssi+' dBm)':'')) : '';
+    document.getElementById('status').textContent = 'Broker: '+j.broker+band+(stale?' | NO DATA from band':' | live');
     document.getElementById('status').style.color = stale ? '#ffb4a8' : '#b6f0c4';
     if(s){
       const hr=s.heart_rate_bpm;
