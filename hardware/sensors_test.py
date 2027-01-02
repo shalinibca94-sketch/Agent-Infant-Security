@@ -17,7 +17,8 @@ from getpass import getpass
 import numpy as np
 from smbus2 import SMBus
 
-BUS = 1
+BUS = 1                  # MAX30102 (and MPU-6050 when it shares pins 3/5)
+MPU_BUSES = (1, 3)       # MPU-6050: bus 1 (shared wiring) or bus 3 (direct wiring: pins 7 and 29)
 MAX_ADDR, MPU_ADDR = 0x57, 0x68
 FS = 100                 # MAX30102 samples per second
 WINDOW_S = 8             # seconds of pulse signal used for one heart-rate value
@@ -112,15 +113,23 @@ def main():
             client = None
 
     bus = SMBus(BUS)
+    mbus = None
+    for b in MPU_BUSES:                          # find the MPU-6050 on bus 1 or bus 3
+        try:
+            cand = SMBus(b); cand.read_byte_data(MPU_ADDR, 0x75); mbus = cand; break
+        except (OSError, FileNotFoundError):
+            pass
     have_max = have_mpu = True
     try:
         max_init(bus)
     except OSError:
         have_max = False; print('MAX30102 not found at 0x57 - check its wires')
     try:
-        mpu_init(bus)
+        if mbus is None:
+            raise OSError
+        mpu_init(mbus)
     except OSError:
-        have_mpu = False; print('MPU-6050 not found at 0x68 - check its wires')
+        have_mpu = False; print('MPU-6050 not found at 0x68 on bus 1 or 3 - check its wires')
     if temp_read() is None:
         print('DS18B20 not found - check its wires and the 4.7 kOhm resistor')
 
@@ -136,7 +145,7 @@ def main():
                 continue
             t_last = time.time()
             hr = heart_rate(ir_buf) if have_max else None
-            acc, gyr = mpu_read(bus) if have_mpu else ([0, 0, 0], [0, 0, 0])
+            acc, gyr = mpu_read(mbus) if have_mpu else ([0, 0, 0], [0, 0, 0])
             moving = have_mpu and (abs(np.linalg.norm(acc) - 1.0) > 0.15 or max(map(abs, gyr)) > 30)
             temp = temp_read()
             msg = {'time': time.strftime('%H:%M:%S'),
